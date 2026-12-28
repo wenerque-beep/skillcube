@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-27",
+  "sample": true,
+  "entries": [
+    {
+      "repo": "anthropics/skills",
+      "stars": 68421,
+      "language": "Python",
+      "summary": {
+        "en": "Examples of reusable agent skills for document processing, design, and developer workflows.",
+        "zh": "可复用的智能体技能示例，涵盖文档处理、设计和开发工作流。"
+      },
+      "url": "https://github.com/anthropics/skills"
+    },
+    {
+      "repo": "langchain-ai/langgraph",
+      "stars": 29840,
+      "language": "Python",
+      "summary": {
+        "en": "Build stateful agent workflows with checkpoints and human review between steps.",
+        "zh": "用图结构编排有状态的智能体工作流，在步骤之间保留检查点并支持人工审核。"
+      },
+      "url": "https://github.com/langchain-ai/langgraph"
+    },
+    {
+      "repo": "openai/openai-agents-js",
+      "stars": 6724,
+      "language": "TypeScript",
+      "summary": {
+        "en": "A TypeScript toolkit for handing tasks between agents, calling tools, and tracing runs.",
+        "zh": "面向 TypeScript 的智能体开发工具，支持任务交接、工具调用和运行跟踪。"
+      },
+      "url": "https://github.com/openai/openai-agents-js"
+    }
+  ]
+}
