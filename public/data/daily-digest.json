@@ -1,36 +1,66 @@
 {
-  "updated": "2026-12-27",
-  "sample": true,
+  "updated": "2026-12-28",
+  "sample": false,
   "entries": [
     {
-      "repo": "anthropics/skills",
-      "stars": 68421,
-      "language": "Python",
-      "summary": {
-        "en": "Examples of reusable agent skills for document processing, design, and developer workflows.",
-        "zh": "可复用的智能体技能示例，涵盖文档处理、设计和开发工作流。"
-      },
-      "url": "https://github.com/anthropics/skills"
-    },
-    {
-      "repo": "langchain-ai/langgraph",
-      "stars": 29840,
-      "language": "Python",
-      "summary": {
-        "en": "Build stateful agent workflows with checkpoints and human review between steps.",
-        "zh": "用图结构编排有状态的智能体工作流，在步骤之间保留检查点并支持人工审核。"
-      },
-      "url": "https://github.com/langchain-ai/langgraph"
-    },
-    {
-      "repo": "openai/openai-agents-js",
-      "stars": 6724,
+      "repo": "morluto/rea",
+      "stars": 513229,
       "language": "TypeScript",
       "summary": {
-        "en": "A TypeScript toolkit for handing tasks between agents, calling tools, and tracing runs.",
-        "zh": "面向 TypeScript 的智能体开发工具，支持任务交接、工具调用和运行跟踪。"
+        "en": "A project focused on reusable agent skills and MCP integrations. Latest push on 2026-12-28.",
+        "zh": "项目聚焦可复用的智能体技能与MCP 集成。最近一次推送于 2026-12-28。"
       },
-      "url": "https://github.com/openai/openai-agents-js"
+      "url": "https://github.com/morluto/rea"
+    },
+    {
+      "repo": "affaan-m/ECC",
+      "stars": 330656,
+      "language": "JavaScript",
+      "summary": {
+        "en": "A project focused on AI agents and MCP integrations. Latest push on 2026-12-28.",
+        "zh": "项目聚焦AI 智能体与MCP 集成。最近一次推送于 2026-12-28。"
+      },
+      "url": "https://github.com/affaan-m/ECC"
+    },
+    {
+      "repo": "deepseek-ai/deepseek-harness",
+      "stars": 301464,
+      "language": "TypeScript",
+      "summary": {
+        "en": "A project focused on AI agents. Latest push on 2026-12-26.",
+        "zh": "项目聚焦AI 智能体。最近一次推送于 2026-12-26。"
+      },
+      "url": "https://github.com/deepseek-ai/deepseek-harness"
+    },
+    {
+      "repo": "NousResearch/hermes-agent",
+      "stars": 276779,
+      "language": "Python",
+      "summary": {
+        "en": "A project focused on AI agents and language models. Latest push on 2026-12-28.",
+        "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-28。"
+      },
+      "url": "https://github.com/NousResearch/hermes-agent"
+    },
+    {
+      "repo": "firecrawl/firecrawl",
+      "stars": 224739,
+      "language": "TypeScript",
+      "summary": {
+        "en": "A project focused on AI agents and language models. Latest push on 2026-12-28.",
+        "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-28。"
+      },
+      "url": "https://github.com/firecrawl/firecrawl"
+    },
+    {
+      "repo": "DietrichGebert/ponytail",
+      "stars": 220782,
+      "language": "JavaScript",
+      "summary": {
+        "en": "A project focused on reusable agent skills and language models. Latest push on 2026-12-14.",
+        "zh": "项目聚焦可复用的智能体技能与大语言模型。最近一次推送于 2026-12-14。"
+      },
+      "url": "https://github.com/DietrichGebert/ponytail"
     }
   ]
 }
