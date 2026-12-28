@@ -48,10 +48,15 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(set(entry), set(seed["entries"][0]))
             self.assertEqual(entry["url"], "https://github.com/team/tool")
             self.assertEqual(set(entry["summary"]), {"en", "zh"})
+            pool_path = digest.OUTPUT.with_name("capsule-pool.json")
+            pool = json.loads(pool_path.read_text(encoding="utf-8"))
+            self.assertEqual(pool, digest.build_capsules(data["entries"]))
+            self.assertIn(entry["url"], {item["url"] for item in pool})
             with patch.object(Path, "replace", side_effect=AssertionError("Unexpected rewrite")):
                 digest.main()
             with patch.object(digest, "search", return_value=[]), self.assertRaises(RuntimeError):
                 digest.main()
+            self.assertEqual(json.loads(pool_path.read_text(encoding="utf-8")), pool)
             self.assertEqual(json.loads(digest.OUTPUT.read_text(encoding="utf-8")), data)
 
 

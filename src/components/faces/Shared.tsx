@@ -12,7 +12,7 @@ export function CopyText({lang,text}: FaceProps & {text:string}) {
     try {
       await navigator.clipboard.writeText(text)
       set('copied')
-      setTimeout(()=>set('copy'),2200)
+      setTimeout(()=>set('copy'),1600)
     } catch { set('manual') }
   }
   return <button className="text-link" aria-live="polite" onClick={copy}>

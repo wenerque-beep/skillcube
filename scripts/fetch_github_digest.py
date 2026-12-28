@@ -1,4 +1,4 @@
-"""Refresh a bilingual static digest from GitHub's public repository search."""
+"""Refresh the bilingual static digest and capsule pool from GitHub's public repository search."""
 
 import datetime as dt
 import json
@@ -20,6 +20,20 @@ TOPICS = {
 }
 SAFE_NAME = re.compile(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+")
 EXCLUDE = re.compile(r"xiaohongshu|xianyu|afdian|feishu|wechat|alipay|rmb|freebie|cheat|grey.market", re.I)
+
+ROUTES = (
+    ("packs", "Modpacks", "模组包"),
+    ("kits", "Templates & Kits", "模板与工具包"),
+    ("apis", "API Directory", "API 导航"),
+    ("digest", "Daily Digest", "每日摘要"),
+    ("playbooks", "Playbooks", "行动手册"),
+    ("studio", "Studio", "工作室"),
+)
+
+STARTER_REPOS = (
+    "microsoft/vscode", "facebook/react", "python/cpython",
+    "nodejs/node", "torvalds/linux", "tensorflow/tensorflow",
+)
 
 
 def search(today):
@@ -80,17 +94,69 @@ def summarize(items, today):
     return sorted(rows.values(), key=lambda r: (-r["stars"], r["repo"]))[:6]
 
 
+USES = {
+    "packs": ("Choose a skill pack and inspect its files.", "选一个技能包，看看里面有哪些文件。"),
+    "kits": ("Browse reusable workflow templates.", "浏览可以复用的工作流模板。"),
+    "apis": ("Compare providers for your next project.", "按创作场景挑选模型服务商。"),
+    "digest": ("Explore today's open-source projects.", "看看本期收录的开源项目。"),
+    "playbooks": ("Copy a setup command or a writing workflow.", "复制一条安装命令或写作流程。"),
+    "studio": ("Review working samples and project scope.", "查看样板与可交付范围。"),
+}
+REPO_USES = (
+    ("Explore a code editor and its extension system.", "了解代码编辑器和扩展系统。"),
+    ("Build interfaces with reusable components.", "用可复用的组件搭建界面。"),
+    ("Explore the implementation of Python.", "阅读 Python 解释器的实现。"),
+    ("Run JavaScript outside the browser.", "在浏览器之外运行 JavaScript。"),
+    ("Study the Linux kernel source tree.", "浏览 Linux 内核的源码结构。"),
+    ("Explore machine learning models and tools.", "探索机器学习模型与工具。"),
+)
+
+
+def build_capsules(entries):
+    summaries = {item["repo"]: item["summary"] for item in entries}
+    for repo, (en, zh) in zip(STARTER_REPOS, REPO_USES):
+        summaries[repo] = {"en": en, "zh": zh}
+    pool = [
+        {"id": f"route-{slug}", "title": {"en": en, "zh": zh}, "url": f"/{slug}/",
+         "use": {"en": USES[slug][0], "zh": USES[slug][1]}, "tag": {"en": "Explore", "zh": "站内探索"}}
+        for slug, en, zh in ROUTES
+    ]
+    seen = set()
+    for repo in [*STARTER_REPOS, *(entry["repo"] for entry in entries)]:
+        if not SAFE_NAME.fullmatch(repo) or EXCLUDE.search(repo) or repo.lower() in seen:
+            continue
+        seen.add(repo.lower())
+        pool.append({
+            "id": "gh-" + repo.lower(),
+            "title": {"en": repo, "zh": repo},
+            "url": "https://github.com/" + repo,
+            "use": {key: value.split(". Latest push")[0].rstrip(".") + ("." if key == "en" else "")
+                    for key, value in summaries[repo].items()},
+            "tag": {"en": "Open source", "zh": "开源项目"},
+        })
+    if len(pool) < 12:
+        raise RuntimeError("Capsule pool must contain at least 12 entries.")
+    return pool
+
+
+def write_json(path, data):
+    content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == content:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(content, encoding="utf-8")
+    temp.replace(path)
+
+
 def main():
     today = dt.datetime.now(dt.timezone.utc).date()
     entries = summarize(search(today), today)
-    data = {"updated": today.isoformat(), "sample": False, "entries": entries}
-    content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    if OUTPUT.exists() and OUTPUT.read_text(encoding="utf-8") == content:
-        return
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    temp = OUTPUT.with_suffix(".tmp")
-    temp.write_text(content, encoding="utf-8")
-    temp.replace(OUTPUT)
+    digest = {"updated": today.isoformat(), "sample": False, "entries": entries}
+    pool_path = OUTPUT.with_name("capsule-pool.json")
+    capsules = build_capsules(entries)
+    write_json(OUTPUT, digest)
+    write_json(pool_path, capsules)
 
 
 if __name__ == "__main__":

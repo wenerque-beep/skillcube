@@ -1,0 +1,290 @@
+[
+  {
+    "id": "route-packs",
+    "title": {
+      "en": "Modpacks",
+      "zh": "模组包"
+    },
+    "url": "/packs/",
+    "use": {
+      "en": "Choose a skill pack and inspect its files.",
+      "zh": "选一个技能包，看看里面有哪些文件。"
+    },
+    "tag": {
+      "en": "Explore",
+      "zh": "站内探索"
+    }
+  },
+  {
+    "id": "route-kits",
+    "title": {
+      "en": "Templates & Kits",
+      "zh": "模板与工具包"
+    },
+    "url": "/kits/",
+    "use": {
+      "en": "Browse reusable workflow templates.",
+      "zh": "浏览可以复用的工作流模板。"
+    },
+    "tag": {
+      "en": "Explore",
+      "zh": "站内探索"
+    }
+  },
+  {
+    "id": "route-apis",
+    "title": {
+      "en": "API Directory",
+      "zh": "API 导航"
+    },
+    "url": "/apis/",
+    "use": {
+      "en": "Compare providers for your next project.",
+      "zh": "按创作场景挑选模型服务商。"
+    },
+    "tag": {
+      "en": "Explore",
+      "zh": "站内探索"
+    }
+  },
+  {
+    "id": "route-digest",
+    "title": {
+      "en": "Daily Digest",
+      "zh": "每日摘要"
+    },
+    "url": "/digest/",
+    "use": {
+      "en": "Explore today's open-source projects.",
+      "zh": "看看本期收录的开源项目。"
+    },
+    "tag": {
+      "en": "Explore",
+      "zh": "站内探索"
+    }
+  },
+  {
+    "id": "route-playbooks",
+    "title": {
+      "en": "Playbooks",
+      "zh": "行动手册"
+    },
+    "url": "/playbooks/",
+    "use": {
+      "en": "Copy a setup command or a writing workflow.",
+      "zh": "复制一条安装命令或写作流程。"
+    },
+    "tag": {
+      "en": "Explore",
+      "zh": "站内探索"
+    }
+  },
+  {
+    "id": "route-studio",
+    "title": {
+      "en": "Studio",
+      "zh": "工作室"
+    },
+    "url": "/studio/",
+    "use": {
+      "en": "Review working samples and project scope.",
+      "zh": "查看样板与可交付范围。"
+    },
+    "tag": {
+      "en": "Explore",
+      "zh": "站内探索"
+    }
+  },
+  {
+    "id": "gh-microsoft/vscode",
+    "title": {
+      "en": "microsoft/vscode",
+      "zh": "microsoft/vscode"
+    },
+    "url": "https://github.com/microsoft/vscode",
+    "use": {
+      "en": "Explore a code editor and its extension system.",
+      "zh": "了解代码编辑器和扩展系统。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-facebook/react",
+    "title": {
+      "en": "facebook/react",
+      "zh": "facebook/react"
+    },
+    "url": "https://github.com/facebook/react",
+    "use": {
+      "en": "Build interfaces with reusable components.",
+      "zh": "用可复用的组件搭建界面。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-python/cpython",
+    "title": {
+      "en": "python/cpython",
+      "zh": "python/cpython"
+    },
+    "url": "https://github.com/python/cpython",
+    "use": {
+      "en": "Explore the implementation of Python.",
+      "zh": "阅读 Python 解释器的实现。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-nodejs/node",
+    "title": {
+      "en": "nodejs/node",
+      "zh": "nodejs/node"
+    },
+    "url": "https://github.com/nodejs/node",
+    "use": {
+      "en": "Run JavaScript outside the browser.",
+      "zh": "在浏览器之外运行 JavaScript。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-torvalds/linux",
+    "title": {
+      "en": "torvalds/linux",
+      "zh": "torvalds/linux"
+    },
+    "url": "https://github.com/torvalds/linux",
+    "use": {
+      "en": "Study the Linux kernel source tree.",
+      "zh": "浏览 Linux 内核的源码结构。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-tensorflow/tensorflow",
+    "title": {
+      "en": "tensorflow/tensorflow",
+      "zh": "tensorflow/tensorflow"
+    },
+    "url": "https://github.com/tensorflow/tensorflow",
+    "use": {
+      "en": "Explore machine learning models and tools.",
+      "zh": "探索机器学习模型与工具。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-morluto/rea",
+    "title": {
+      "en": "morluto/rea",
+      "zh": "morluto/rea"
+    },
+    "url": "https://github.com/morluto/rea",
+    "use": {
+      "en": "A project focused on reusable agent skills and MCP integrations.",
+      "zh": "项目聚焦可复用的智能体技能与MCP 集成。最近一次推送于 2026-12-28。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-affaan-m/ecc",
+    "title": {
+      "en": "affaan-m/ECC",
+      "zh": "affaan-m/ECC"
+    },
+    "url": "https://github.com/affaan-m/ECC",
+    "use": {
+      "en": "A project focused on AI agents and MCP integrations.",
+      "zh": "项目聚焦AI 智能体与MCP 集成。最近一次推送于 2026-12-28。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-deepseek-ai/deepseek-harness",
+    "title": {
+      "en": "deepseek-ai/deepseek-harness",
+      "zh": "deepseek-ai/deepseek-harness"
+    },
+    "url": "https://github.com/deepseek-ai/deepseek-harness",
+    "use": {
+      "en": "A project focused on AI agents.",
+      "zh": "项目聚焦AI 智能体。最近一次推送于 2026-12-26。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-nousresearch/hermes-agent",
+    "title": {
+      "en": "NousResearch/hermes-agent",
+      "zh": "NousResearch/hermes-agent"
+    },
+    "url": "https://github.com/NousResearch/hermes-agent",
+    "use": {
+      "en": "A project focused on AI agents and language models.",
+      "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-28。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-firecrawl/firecrawl",
+    "title": {
+      "en": "firecrawl/firecrawl",
+      "zh": "firecrawl/firecrawl"
+    },
+    "url": "https://github.com/firecrawl/firecrawl",
+    "use": {
+      "en": "A project focused on AI agents and language models.",
+      "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-28。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  },
+  {
+    "id": "gh-dietrichgebert/ponytail",
+    "title": {
+      "en": "DietrichGebert/ponytail",
+      "zh": "DietrichGebert/ponytail"
+    },
+    "url": "https://github.com/DietrichGebert/ponytail",
+    "use": {
+      "en": "A project focused on reusable agent skills and language models.",
+      "zh": "项目聚焦可复用的智能体技能与大语言模型。最近一次推送于 2026-12-14。"
+    },
+    "tag": {
+      "en": "Open source",
+      "zh": "开源项目"
+    }
+  }
+]

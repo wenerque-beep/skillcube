@@ -1,0 +1,353 @@
+.api-tracks {
+  display: grid;
+  gap: 18px;
+}
+
+.api-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 14px;
+  border: var(--hair);
+  background: color-mix(in srgb, var(--base) 58%, var(--surface-glass));
+  max-width: 500px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.api-switch-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 10px;
+  background: var(--surface-glass);
+  border: 1px solid var(--border-highlight);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px -8px var(--shadow-contact);
+  transition: transform 260ms ease;
+  pointer-events: none;
+}
+
+.api-switch button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet);
+  border-radius: 10px;
+}
+
+.api-switch button[aria-selected='true'] {
+  color: var(--primary);
+}
+
+.drum-stage-wrap {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+
+.drum3d-shell {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 56svh, 500px);
+  border-radius: 26px;
+  border: var(--hair);
+  background:
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 62%),
+    color-mix(in srgb, var(--base) 68%, var(--surface-glass));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 56px -28px var(--shadow-contact);
+  overflow: hidden;
+  transition: filter 240ms ease, opacity 240ms ease;
+}
+
+[data-skin='daylight'] .drum3d-shell {
+  background:
+    radial-gradient(circle at 50% 46%, #ffffff, #ecefe9 72%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 20px 44px -26px var(--shadow-contact);
+}
+
+.drum3d-shell.is-dimmed {
+  filter: blur(5px) brightness(0.84);
+  opacity: 0.65;
+}
+
+.drum3d-canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.drum3d-canvas:active {
+  cursor: grabbing;
+}
+
+.drum3d-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.drum3d-side-controls {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 10px;
+  z-index: 2;
+}
+
+.drum3d-side-controls button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: var(--hair);
+  background: var(--surface-glass);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(10px);
+}
+
+.drum3d-side-controls button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.drum-hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.drum-hud .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drum-counter {
+  font: 600 12.5px var(--mono);
+  color: var(--quiet);
+  letter-spacing: 0.06em;
+}
+
+/* Overlays for State B & State C */
+.drum-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(6, 10, 18, 0.56);
+  backdrop-filter: blur(8px);
+  animation: fadeIn 180ms ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.official-logo-wrap {
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  color: var(--brand, var(--primary));
+  background: color-mix(in srgb, var(--brand, var(--primary)) 14%, var(--surface-glass));
+  border: 1px solid color-mix(in srgb, var(--brand, var(--primary)) 45%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+
+.popout-hero {
+  position: relative;
+  width: min(360px, 92vw);
+  padding: 40px 28px 32px;
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--brand, var(--primary)) 65%, rgba(255, 255, 255, 0.3));
+  background:
+    radial-gradient(circle at 30% 10%, color-mix(in srgb, var(--brand, var(--primary)) 22%, transparent), transparent 60%),
+    var(--surface-glass);
+  backdrop-filter: blur(24px);
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  box-shadow:
+    0 36px 80px -18px rgba(0, 0, 0, 0.65),
+    0 0 40px color-mix(in srgb, var(--brand, var(--primary)) 25%, transparent);
+  transition: transform 140ms ease-out;
+  overflow: hidden;
+}
+
+.popout-hero strong {
+  font: 700 28px var(--heading);
+  color: var(--ink);
+}
+
+.popout-sub {
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.popout-hint {
+  margin-top: 6px;
+  font: 600 12px var(--mono);
+  color: var(--primary);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-highlight);
+  background: var(--wash);
+}
+
+.popout-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(125deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+  pointer-events: none;
+}
+
+.overlay-close {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: var(--hair);
+  background: var(--surface-glass);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+.overlay-close-inline {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: var(--hair);
+  background: var(--surface-glass);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+/* State C Sheet */
+.detail-sheet {
+  width: min(680px, 94vw);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 24px;
+  border: var(--hair);
+  background: var(--surface-glass);
+  backdrop-filter: blur(26px);
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+  box-shadow: 0 32px 80px -24px rgba(0, 0, 0, 0.7);
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pros-cons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pc-box {
+  border-radius: 14px;
+  border: var(--hair);
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--base) 40%, transparent);
+  display: grid;
+  gap: 10px;
+}
+
+.pc-box h4 {
+  font: 700 13px var(--mono);
+  letter-spacing: 0.06em;
+}
+
+.pc-box.is-pro h4 { color: var(--primary); }
+.pc-box.is-con h4 { color: var(--accent-warm); }
+
+.pc-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.pc-box li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.45;
+}
+
+.best-value-box {
+  border-radius: 14px;
+  border-left: 3px solid var(--primary);
+  background: var(--wash);
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.best-value-box p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pitfall-inline {
+  color: var(--accent-warm);
+  font-size: 12.5px;
+}
+
+.oneclick-bar {
+  border-radius: 16px;
+  border: var(--hair);
+  padding: 14px;
+  background: color-mix(in srgb, var(--base) 76%, #000);
+  display: grid;
+  gap: 10px;
+}
+
+[data-skin='daylight'] .oneclick-bar {
+  background: #eff2f0;
+}
+
+.oneclick-code {
+  margin: 0;
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .drum3d-shell { height: 340px; }
+  .drum3d-side-controls { left: 8px; }
+  .pros-cons-grid { grid-template-columns: minmax(0, 1fr); }
+  .detail-sheet { padding: 18px; }
+}

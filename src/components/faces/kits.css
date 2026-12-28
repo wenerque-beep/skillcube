@@ -1,0 +1,209 @@
+.kits-stage {
+  display: grid;
+  gap: 28px;
+}
+
+.kits-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kits-shelf-wrap {
+  position: relative;
+  display: grid;
+  gap: 0;
+}
+
+.kits-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 36px;
+  padding: 20px 18px 18px;
+  perspective: 900px;
+}
+
+.kits-ledge {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04));
+  border-top: 1px solid var(--border-highlight);
+  box-shadow: 0 14px 26px -10px var(--shadow-contact);
+  backdrop-filter: blur(12px);
+}
+
+[data-skin='daylight'] .kits-ledge {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(226, 232, 228, 0.72));
+  border-top: 1px solid #ffffff;
+}
+
+.box-slot {
+  width: 196px;
+  height: 264px;
+  perspective: 900px;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  flex: 0 0 auto;
+}
+
+.box-3d {
+  position: relative;
+  width: 196px;
+  height: 264px;
+  transform-style: preserve-3d;
+  transform: rotateY(22deg) rotateX(2deg);
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.box-slot:hover .box-3d,
+.box-slot:focus-visible .box-3d,
+.box-slot[aria-pressed='true'] .box-3d {
+  transform: rotateY(0deg) translateY(-10px) translateZ(18px);
+}
+
+.box-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 4px 10px 10px 4px;
+  border: var(--hair);
+  overflow: hidden;
+}
+
+.box-front {
+  display: grid;
+  grid-template-rows: 6px auto 1fr auto;
+  gap: 12px;
+  padding: 0 0 16px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.12), transparent 46%),
+    color-mix(in srgb, var(--box-accent, var(--primary)) 14%, var(--surface-glass));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 10px 16px 32px -18px var(--shadow-contact);
+  transform: translateZ(11px);
+}
+
+[data-skin='daylight'] .box-front {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(244, 247, 245, 0.85)),
+    var(--surface-glass);
+  box-shadow: inset 0 1px 0 #ffffff, 10px 16px 28px -18px var(--shadow-contact);
+}
+
+.box-strip {
+  width: 100%;
+  height: 6px;
+  background: var(--box-accent, var(--primary));
+}
+
+.box-top {
+  padding: 4px 16px 0;
+  display: grid;
+  gap: 4px;
+}
+
+.box-code {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--box-accent, var(--primary));
+}
+
+.box-title {
+  font: 650 18px/1.2 var(--heading);
+  color: var(--ink);
+}
+
+.box-emblem {
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+}
+
+.box-emblem svg {
+  width: 82px;
+  height: 82px;
+  color: var(--box-accent, var(--primary));
+}
+
+.box-foot {
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--quiet);
+}
+
+.box-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -11px;
+  width: 22px;
+  transform: rotateY(-90deg);
+  transform-origin: center;
+  border-radius: 4px 0 0 4px;
+  border: var(--hair);
+  border-right: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.14)),
+    color-mix(in srgb, var(--box-accent, var(--primary)) 28%, var(--base));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  color: var(--ink);
+}
+
+[data-skin='daylight'] .box-spine {
+  background:
+    linear-gradient(90deg, rgba(29, 36, 43, 0.12), rgba(255, 255, 255, 0.9)),
+    color-mix(in srgb, var(--box-accent, var(--primary)) 16%, #ffffff);
+}
+
+.box-spine span {
+  writing-mode: vertical-rl;
+  font: 600 9px var(--mono);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 185px;
+}
+
+.kits-detail {
+  border: var(--hair);
+  border-radius: 16px;
+  padding: 20px;
+  background: var(--surface-glass);
+  display: grid;
+  gap: 12px;
+}
+
+.kits-disclaimer {
+  border-top: var(--hair);
+  padding-top: 12px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .kits-rail {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 24px;
+    padding: 18px 16px 20px;
+  }
+  .box-slot {
+    scroll-snap-align: center;
+  }
+}

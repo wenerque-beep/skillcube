@@ -1,0 +1,131 @@
+.drawer {
+  display: grid;
+  gap: 0;
+}
+
+.drawer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  padding-inline: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.drawer-tab {
+  position: relative;
+  padding: 10px 18px 9px;
+  border: var(--hair);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+  background: color-mix(in srgb, var(--base) 55%, var(--surface-glass));
+  transform: translateY(3px);
+  transition: transform 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.drawer-tab:nth-child(even) {
+  padding-top: 12px;
+}
+
+.drawer-tab:hover {
+  color: var(--ink);
+}
+
+.drawer-tab[aria-selected='true'] {
+  color: var(--primary);
+  background: var(--surface-glass);
+  border-color: var(--border-highlight);
+  transform: translateY(1px);
+  padding-bottom: 12px;
+  z-index: 3;
+}
+
+.drawer-panel {
+  border: var(--hair);
+  border-radius: 18px;
+  background: var(--surface-glass);
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+  box-shadow: var(--shadow);
+  animation: drawCard 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes drawCard {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cli-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: var(--hair);
+  background: color-mix(in srgb, var(--base) 76%, #000);
+  color: var(--ink);
+}
+
+[data-skin='daylight'] .cli-slot {
+  background: #eff2f0;
+  color: #1d242b;
+}
+
+.cli-slot code {
+  font: 12.5px/1.55 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.platform-threshold {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--primary);
+  background: var(--wash);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.bio-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--edge);
+  background: color-mix(in srgb, var(--base) 30%, transparent);
+}
+
+.bio-box p {
+  font-size: 13px;
+  color: var(--quiet);
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .drawer-tabs {
+    padding-inline: 2px;
+    gap: 4px;
+  }
+  .drawer-tab {
+    padding: 8px 11px 7px;
+    font-size: 12px;
+  }
+  .drawer-panel {
+    padding: 16px;
+  }
+  .cli-slot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

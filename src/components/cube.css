@@ -1,0 +1,29 @@
+.stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.viewport-webgl {
+  width: min(100%, 560px);
+  height: clamp(320px, 50svh, 480px);
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viewport-webgl canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 767px) {
+  .viewport-webgl {
+    width: 100%;
+    height: clamp(290px, 44svh, 380px);
+  }
+}

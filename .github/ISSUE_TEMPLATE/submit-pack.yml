@@ -1,0 +1,68 @@
+name: Submit Skill Pack / 提交技能包
+description: Propose a clean-room open-source skill pack or workflow kit for SkillCube / 格物.
+title: "[Pack]: "
+labels: ["pack-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for submitting a pack to **SkillCube / 格物**. Please keep all links official and all content original or properly licensed.
+  - type: input
+    id: pack-name
+    attributes:
+      label: Pack name
+      placeholder: e.g. everyday-suite or pr-review-helper
+    validations:
+      required: true
+  - type: dropdown
+    id: target-brand
+    attributes:
+      label: Target edition / 目标版本
+      options:
+        - Both EN (SkillCube) and ZH (格物)
+        - EN only (SkillCube)
+        - ZH only (格物)
+    validations:
+      required: true
+  - type: input
+    id: source-url
+    attributes:
+      label: Repository or release archive URL
+      placeholder: https://github.com/<owner>/<repo>
+    validations:
+      required: true
+  - type: checkboxes
+    id: agents
+    attributes:
+      label: Compatible agents / 兼容工具
+      options:
+        - label: WorkBuddy
+        - label: Claude Code
+        - label: Codex
+        - label: OpenCode
+        - label: Web AI (copy/paste markdown)
+  - type: textarea
+    id: summary
+    attributes:
+      label: What does this pack do?
+      description: Briefly describe inputs, outputs, and included files (SKILL.md, README_QUICKSTART.md, templates).
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      placeholder: MIT / Apache-2.0 / CC-BY-4.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: Checklist / 提交前确认
+      options:
+        - label: Content is original or properly licensed, with no credentials or private data.
+          required: true
+        - label: Contains no proxy/VPN tutorials, grey-market resellers, or fabricated benchmark numbers.
+          required: true
+        - label: Includes SKILL.md and README_QUICKSTART.md (or clear usage instructions).
+          required: true

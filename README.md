@@ -1,68 +1,79 @@
-# SkillCube
+# SkillCube / 格物
 
-SkillCube is a bilingual, open-source hub for AI agent skills and creator workflows. Rotate a CSS cube to explore downloadable skills, reusable templates, provider pricing, a repository digest, practical playbooks, and a collaboration studio.
+SkillCube (EN) / 格物 (ZH) is a dual-skin, zero-server open-source AI tool hub. Spin a pure CSS 3D cube to browse downloadable skill packs, reusable workflow kits, a 3-track API directory, a daily GitHub AI digest, copyable setup playbooks, and the open-source studio roadmap.
 
-**Live demo** — [Deployment URL pending](https://example.com/skillcube)
+- **Repository** — [github.com/wenerque-beep/skillcube](https://github.com/wenerque-beep/skillcube)
+- **Consolidation & V2.0 Roadmap** — [`docs/V2_CONSOLIDATION_AND_ROADMAP.md`](docs/V2_CONSOLIDATION_AND_ROADMAP.md)
+- **EN edition (`SkillCube`)** — Dark optical glass (`data-skin="dark-glass"`), open-source AI tool product focus.
+- **ZH edition (`格物`)** — Editorial daylight (`data-skin="daylight"`), domestic direct-connect APIs, Alipay-friendly entries, and creator platform checklists.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-  A[Typed content] --> B[Vite + React 19 + TypeScript]
-  C[Kit sources] --> D[Node + JSZip]
-  D --> E[Public downloads]
-  F[GitHub Actions] --> G[Python repository search]
-  G --> H[Static digest JSON]
-  H --> I[Static build]
+  A[src/data/content.ts] --> B[Vite + React 19 + TypeScript]
+  C[kits/*] --> D[Node + JSZip]
+  D --> E[public/downloads/*.zip]
+  F[GitHub Actions] --> G[scripts/fetch_github_digest.py]
+  G --> H[daily-digest.json & capsule-pool.json]
+  H --> I[Static dist/ build]
   E --> I
   B --> I
-  I --> J[Static CDN]
-  J --> K[Browser]
+  I --> J[Cloudflare Pages / Static CDN]
 ```
 
-The site renders locally with CSS 3D transforms and Tailwind CSS v4. It uses pointer events, time-based inertia, and reduced-motion preferences. Fonts and icons ship with the build. There is no application server, database, sign-in, analytics, checkout, or runtime model connection. The only dynamic data request is a same-origin read of the digest JSON when its panel opens. Hosting costs are limited to static delivery and any build automation you enable.
+Everything ships as static assets with pure CSS 3D transforms (`preserve-3d`, no Three.js or WebGL). There is no application server, database, sign-in, analytics tracker, or in-site checkout. The Daily 3-Pull Capsule (`Daily Draw` / `每日 3 抽`) persists state locally in `localStorage` and resets daily.
+
+## Routes & Six Faces
+
+| Route | Face | Purpose |
+| --- | --- | --- |
+| `/packs/` | Packs | Downloadable skill packs (`everyday-suite.zip`, `wechat-baijiahao-writer.zip`), roadmap cards, and evaluation slots |
+| `/kits/` | Kits | Reusable workflow templates (EN) and original Pro kits + third-party external-link showcase (ZH) |
+| `/apis/` | APIs | 3-track CSS 3D drum carousel (`Text & Coding`, `Image Gen`, `Video Gen`) |
+| `/digest/` | Digest | Same-origin reader for `public/data/daily-digest.json` with GitHub links |
+| `/playbooks/` | Playbooks | Copyable setup commands (WorkBuddy, Claude Code, Codex, OpenCode), workflow guides, and ZH creator platform checklists |
+| `/studio/` | Studio | Sample wall, open-source collaboration and evaluation roadmap (EN), and transparent scope plaque (ZH) |
+
+Query routes (`?lang=en|zh&face=<id>`) remain supported alongside static path routing via `public/_redirects` (`/* /index.html 200`).
+
+## Packaged Skill Packs
+
+- `public/downloads/everyday-suite.zip` (`v1.0.0`) — Clean-room drafting, office summary, document extraction, clear writing, and QA checklist modules.
+- `public/downloads/wechat-baijiahao-writer.zip` (`v1.0.0`) — Chinese article drafting skill with headline options, image prompts, and mobile-ready HTML template.
 
 ## Development
 
-Use Node.js 22.12 or later and npm. From the directory containing package.json, run the following commands.
+Requires Node.js 22.12+ and npm.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Use the local URL printed by Vite. Test a direct link such as `/?lang=en&face=skills` or `/?lang=zh&face=studio`. The six face IDs are `skills`, `kits`, `apis`, `digest`, `playbooks`, and `studio`. An explicit language overrides the saved browser preference. A fresh browser starts in English.
-
-Drag to rotate, tap a visible face, or choose a pill. The arrow keys cycle through sections and Escape dismisses details. Reset view restores the initial angle. All six sections have equivalent keyboard buttons.
-
-## Build and verify
+## Build & Verify
 
 ```sh
 npm run package-kits
+npx tsc --noEmit
 npm run build
-npm run preview
+python3 -B -m unittest discover -s tests -v
 ```
 
-Packaging also runs automatically before development and production builds. The Node script checks all three required kit files and makes a ZIP with one root directory. The archive is copied from `public/downloads/` into `dist/downloads/`. To add another kit, add its directory to the packaging script and its metadata to the content module.
+`npm run package-kits` runs automatically before `dev` and `build`, validating required files inside each `kits/*` directory and outputting reproducible archives to `public/downloads/`.
 
-After building, run `python -B -m unittest discover -s tests` with Python 3.10+ for offline archive and digest checks. The tests use simulated API responses and never modify the shipped snapshot.
+For Cloudflare Pages (or any static host), set the build command to `npm run build` and the output directory to `dist`. `public/_redirects` handles SPA route fallback automatically.
 
-For Cloudflare Pages or Vercel, use the project root, the build command `npm run build`, and the output directory `dist`. Serve at the origin root over HTTPS. Static uploads must include the contents of dist with index.html at the top level. Query-based routes require no rewrite rules. A local file URL cannot load the JSON reliably.
+## Community & Configuration
 
-## Configuration and launch checklist
+- Submit new packs via [`.github/ISSUE_TEMPLATE/submit-pack.yml`](.github/ISSUE_TEMPLATE/submit-pack.yml) or a Pull Request — see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Community comments use a **config-gated Giscus slot** (`SITE_CONFIG.giscus` in `src/data/content.ts`). It renders nothing until `enabled: true`, `repoId`, and `categoryId` are set.
+- Edit `src/data/content.ts` to update localized copy, API referral URLs (`referralUrl`), Feishu form URL, QR image path, and creator platform links. Never store private keys in client-side code.
 
-- Set `SITE_CONFIG.name` in `src/data/content.ts` to change the site name. This module also owns the localized UI, links, provider rates, and template copy.
-- Replace the demo and proposed repository URLs before sharing the site. Set `repoReady` to true when the repository is available. Verify the contact mailbox and inquiry destination.
-- English and Chinese render separate studio and template sections. The Chinese storefront, intake form, and contact image fields start empty and render labeled placeholders. Fill verified destinations and revise the availability note before launch. All shipped configuration is public. Never put private keys in the module.
-- Provider actions use official price pages unless a language-specific referral URL is configured. Verify each destination and review regional terms before enabling it.
-- The bundled digest contains **three illustrative records**. The timestamp and star counts are sample data. Refresh before launch.
+## Daily Automation
 
-## Daily automation
-
-The workflow in `.github/workflows/daily-digest.yml` runs at 02:17 UTC and on manual dispatch. It needs repository contents write access and a branch that permits the workflow commit. It stages and commits only the digest when that file differs. Connect the static host to the branch and ensure automation commits trigger a rebuild, or redeploy the new snapshot manually.
-
-Run `python scripts/fetch_github_digest.py` to refresh locally. It uses only the standard library and accepts an optional `GITHUB_TOKEN` environment variable. GitHub Actions provides its built-in token at runtime. Search covers public, active, non-fork repositories with at least 100 stars and pushes within 14 days. The script deduplicates results, selects up to six by stars, and generates English and Chinese summaries from topic metadata. Incomplete searches, empty results, and network errors leave the previous snapshot intact. An unchanged same-day result does not rewrite the file.
+`.github/workflows/daily-digest.yml` runs daily at 02:17 UTC (and via manual dispatch) using `scripts/fetch_github_digest.py`. It refreshes `public/data/daily-digest.json` and `public/data/capsule-pool.json` using only the Python standard library and leaves the previous snapshot untouched on errors or empty results.
 
 ## License
 
-SkillCube and its original kit are available under the [MIT License](LICENSE). Third-party software and fonts retain their own licenses. See [third-party notices](public/THIRD_PARTY_LICENSES.txt). Linked repositories and services have their own terms.
+SkillCube and its original skill packs are released under the [MIT License](LICENSE). Third-party fonts, icons, and linked services retain their own licenses — see [THIRD_PARTY_LICENSES.txt](public/THIRD_PARTY_LICENSES.txt).
