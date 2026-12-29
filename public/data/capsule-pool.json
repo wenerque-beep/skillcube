@@ -200,7 +200,7 @@
     "url": "https://github.com/morluto/rea",
     "use": {
       "en": "A project focused on reusable agent skills and MCP integrations.",
-      "zh": "项目聚焦可复用的智能体技能与MCP 集成。最近一次推送于 2026-12-28。"
+      "zh": "项目聚焦可复用的智能体技能与MCP 集成。最近一次推送于 2026-12-29。"
     },
     "tag": {
       "en": "Open source",
@@ -216,7 +216,7 @@
     "url": "https://github.com/affaan-m/ECC",
     "use": {
       "en": "A project focused on AI agents and MCP integrations.",
-      "zh": "项目聚焦AI 智能体与MCP 集成。最近一次推送于 2026-12-28。"
+      "zh": "项目聚焦AI 智能体与MCP 集成。最近一次推送于 2026-12-29。"
     },
     "tag": {
       "en": "Open source",
@@ -248,7 +248,7 @@
     "url": "https://github.com/NousResearch/hermes-agent",
     "use": {
       "en": "A project focused on AI agents and language models.",
-      "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-28。"
+      "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-29。"
     },
     "tag": {
       "en": "Open source",
@@ -272,15 +272,15 @@
     }
   },
   {
-    "id": "gh-dietrichgebert/ponytail",
+    "id": "gh-stablyai/orca",
     "title": {
-      "en": "DietrichGebert/ponytail",
-      "zh": "DietrichGebert/ponytail"
+      "en": "stablyai/orca",
+      "zh": "stablyai/orca"
     },
-    "url": "https://github.com/DietrichGebert/ponytail",
+    "url": "https://github.com/stablyai/orca",
     "use": {
-      "en": "A project focused on reusable agent skills and language models.",
-      "zh": "项目聚焦可复用的智能体技能与大语言模型。最近一次推送于 2026-12-14。"
+      "en": "A project focused on AI agents and automation.",
+      "zh": "项目聚焦AI 智能体与自动化。最近一次推送于 2026-12-29。"
     },
     "tag": {
       "en": "Open source",
