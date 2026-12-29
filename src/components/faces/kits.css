@@ -36,7 +36,7 @@
   backdrop-filter: blur(12px);
 }
 
-[data-skin='daylight'] .kits-ledge {
+[data-skin='daylight-zine'] .kits-ledge {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(226, 232, 228, 0.72));
   border-top: 1px solid #ffffff;
 }
@@ -89,7 +89,7 @@
   transform: translateZ(11px);
 }
 
-[data-skin='daylight'] .box-front {
+[data-skin='daylight-zine'] .box-front {
   background:
     linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(244, 247, 245, 0.85)),
     var(--surface-glass);
@@ -163,7 +163,7 @@
   color: var(--ink);
 }
 
-[data-skin='daylight'] .box-spine {
+[data-skin='daylight-zine'] .box-spine {
   background:
     linear-gradient(90deg, rgba(29, 36, 43, 0.12), rgba(255, 255, 255, 0.9)),
     color-mix(in srgb, var(--box-accent, var(--primary)) 16%, #ffffff);

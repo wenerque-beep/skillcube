@@ -78,7 +78,7 @@
   color: var(--ink);
 }
 
-[data-skin='daylight'] .cli-slot {
+[data-skin='daylight-zine'] .cli-slot {
   background: #eff2f0;
   color: #1d242b;
 }

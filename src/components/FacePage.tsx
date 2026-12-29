@@ -31,7 +31,7 @@ export default function FacePage({ face, lang, close, step }: {
       <button onClick={close} ref={dismiss} aria-label={ui.close[lang]}><X/></button>
     </div>
     <div className="details" key={face}>
-      <h2 id="title">{title[lang]}</h2>
+      {face!=='apis'&&<h2 id="title">{title[lang]}</h2>}
       <View lang={lang}/>
       <GiscusSlot lang={lang}/>
     </div>

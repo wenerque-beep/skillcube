@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { apiTracks, creatorPlatforms, faces, packs, playbooks, studio } from '../data/content'
-import { createFaceTexture, createStudioRenderer } from '../lib/studio3d'
-import type { FaceId, Lang } from '../types'
-import './cube.css'
+import {studio,metal,glass,light,group as makeGroup,box,ring,cyl,mesh,tau} from './studio'
+import {addOverpaintSegment,tick as clickSound} from '../fx/OverpaintTrailCanvas'
+import { apiTracks, creatorPlatforms, faces, packs, playbooks, studio as studioData } from '../../data/content'
+import {createFaceTexture} from './etching'
+import type { FaceId, Lang } from '../../types'
+import '../cube.css'
 
 type Angles = [number, number]
 const pose: Record<FaceId, Angles> = {
@@ -39,7 +40,7 @@ function getMeasures(lang: Lang) {
         `3 轨 ${totalApis} 家`,
         '每日 1 期',
         `${creatorPlatforms.length} 平台自检`,
-        `${studio.samples.length} 件样板`
+        `${studioData.samples.length} 件样板`
       ]
     : [
         `${packs.items.length} LIVE`,
@@ -47,7 +48,7 @@ function getMeasures(lang: Lang) {
         `3 TRACKS · ${totalApis}`,
         'DAILY',
         `${playbooks.length} GUIDES`,
-        `${studio.samples.length} SAMPLES`
+        `${studioData.samples.length} SAMPLES`
       ]
 }
 
@@ -83,7 +84,7 @@ type Props = {
   interact: () => void
 }
 
-export default function CubeScene({
+export default function OpticalCubeCanvas({
   lang,
   target,
   reset,
@@ -118,141 +119,67 @@ export default function CubeScene({
   })
   stateRef.current.reduced = reduced
 
-  const faceMeshesRef = useRef<THREE.Mesh[]>([])
-  const glassMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null)
-  const coreMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null)
-  const coreEdgesMatRef = useRef<THREE.LineBasicMaterial | null>(null)
-  const shadowMatRef = useRef<THREE.MeshBasicMaterial | null>(null)
   const lastResetRef = useRef(reset)
 
   useEffect(() => {
     const container = hostRef.current
     if (!container) return
 
-    const studio = createStudioRenderer(container, 1.15)
-    const scene = new THREE.Scene()
-    scene.environment = studio.envTarget.texture
-
-    const camera = new THREE.PerspectiveCamera(
-      34,
-      (container.clientWidth || 360) / (container.clientHeight || 360),
-      0.1,
-      40
-    )
-    camera.position.set(0, 0.25, 6.2)
-    camera.lookAt(0, 0, 0)
-
-    // Studio lights
-    scene.add(new THREE.AmbientLight(0xffffff, 0.5))
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2)
-    keyLight.position.set(5, 6, 7)
-    scene.add(keyLight)
-
-    const rimLeft = new THREE.PointLight(0x38bdf8, 4.5, 16)
-    rimLeft.position.set(-4.2, 2.4, 3.2)
-    scene.add(rimLeft)
-
-    const rimRight = new THREE.PointLight(0x818cf8, 3.8, 16)
-    rimRight.position.set(4.2, -1.8, 3.0)
-    scene.add(rimRight)
-
-    // Main cube group
-    const group = new THREE.Group()
-    group.rotation.set(stateRef.current.rx, stateRef.current.ry, 0)
-    scene.add(group)
-
-    // Outer beveled optical glass shell
-    const shellGeo = new RoundedBoxGeometry(2.26, 2.26, 2.26, 6, 0.16)
-    const shellMat = new THREE.MeshPhysicalMaterial({
-      color: lang === 'zh' ? 0xf7faf7 : 0x16243a,
-      metalness: 0.06,
-      roughness: 0.08,
-      transmission: lang === 'zh' ? 0.62 : 0.78,
-      thickness: 1.25,
-      ior: 1.52,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      transparent: true,
-      opacity: lang === 'zh' ? 0.88 : 0.92
+    const day=lang==='zh'
+    const stg=studio(container,day,35,6.45,1)
+    const {camera,scene,dom}=stg
+    const group=makeGroup(scene)
+    const alloy=metal(day?'#98a9a1':'#394254')
+    const panel=metal(day?'#e5e3d7':'#1a2639')
+    const lens=glass()
+    const shades=day?['#166956','#e0452c','#17719a','#a23e35','#925304','#17664f']:['#22d3ee','#a3e635','#ff982b','#f43f5e','#ab96ff','#ffe87c']
+    const measures=getMeasures(lang)
+    const faceMeshes=faces.map((face,i)=>{
+      const m=new THREE.MeshBasicMaterial({map:createFaceTexture({index:i,id:face.id,label:face.label[lang],badge:measures[i],accent:shades[i],dark:!day}),transparent:true,depthWrite:false,toneMapped:false})
+      const surface=mesh(group,new THREE.PlaneGeometry(2.17,2.17),m)
+      const tf=faceTransforms[i]
+      surface.position.set(...tf.pos);surface.rotation.set(...tf.rot)
+      surface.userData={faceId:face.id,basePos:surface.position.clone()}
+      const ink=light(shades[i])
+      box(surface,lens,2.19,2.19,.17,0,0,-.1,.083).castShadow=true
+      box(surface,panel,2,2,.09,0,0,-.5,.04)
+      const tray=makeGroup(surface,0,0,-.34)
+      for(const a of [-1,1])for(const b of [-1,1]){
+        const bolt=cyl(tray,alloy,.048,.08,a*.82,b*.82);bolt.rotation.x=Math.PI/2
+        box(tray,ink,.055,.012,.01,a*.82,b*.82,.046)
+      }
+      for(let n=0;n<16;n++)box(tray,n%4?alloy:ink,.023,n%4?.046:.09,.02,-.72+n*.095,-.55,0)
+      if(i===0){
+        for(let n=-1;n<=1;n++){
+          box(tray,alloy,1.12,.23,.23,0,n*.29,0)
+          box(tray,ink,.62,.043,.03,-.13,n*.29,.12)
+          ring(tray,ink,.048,.018,.38,n*.29,.12)
+        }
+      }else if(i===1){
+        for(let n=0;n<3;n++)for(let j=0;j<3;j++)box(tray,n===j?ink:alloy,.29,.29,.26,(n-1)*.34,(j-1)*.34,0,.05)
+      }else if(i===2){
+        for(let j=0;j<3;j++){cyl(tray,j===1?ink:alloy,.45,.24,0,(j-1)*.31,-.22)}
+      }else if(i===3){
+        box(tray,alloy,1,.8,.11)
+        for(let n=-1;n<=1;n++)ring(tray,ink,.12,.03,n*.32,.4,.07).rotation.y=1
+        for(let j=0;j<8;j++)box(tray,ink,.12,.12,.02,(j%4-1.5)*.2,Math.floor(j/4)*.22-.18,.07)
+      }else if(i===4){
+        box(tray,alloy,1.2,.78,.19)
+        box(tray,ink,.65,.08,.03,-.1,.05,.1)
+        box(tray,ink,.15,.25,.04,.35,.05,.1)
+        for(let n=0;n<4;n++)box(tray,ink,.17,.1,.12,n*.27-.4,.4,0)
+      }else{
+        for(let j=0;j<12;j++){const rotor=makeGroup(tray);rotor.rotation.z=j*tau/12;box(rotor,ink,.07,.19,.15,0,.46,0)}
+        ring(tray,alloy,.28,.09)
+      }
+      return surface
     })
-    glassMatRef.current = shellMat
-    const shell = new THREE.Mesh(shellGeo, shellMat)
-    group.add(shell)
-
-    // Inner suspended optical core for real refraction parallax
-    const coreGeo = new RoundedBoxGeometry(0.92, 0.92, 0.92, 4, 0.1)
-    const coreMat = new THREE.MeshPhysicalMaterial({
-      color: lang === 'zh' ? 0x1a6b58 : 0x38bdf8,
-      emissive: lang === 'zh' ? 0x1a6b58 : 0x38bdf8,
-      emissiveIntensity: lang === 'zh' ? 0.35 : 0.55,
-      roughness: 0.2,
-      metalness: 0.3,
-      transparent: true,
-      opacity: 0.45
-    })
-    coreMatRef.current = coreMat
-    const core = new THREE.Mesh(coreGeo, coreMat)
-    group.add(core)
-
-    const coreEdgesGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.96, 0.96, 0.96))
-    const coreEdgesMat = new THREE.LineBasicMaterial({
-      color: lang === 'zh' ? 0x1a6b58 : 0x38bdf8,
-      transparent: true,
-      opacity: 0.8
-    })
-    coreEdgesMatRef.current = coreEdgesMat
-    const coreWire = new THREE.LineSegments(coreEdgesGeo, coreEdgesMat)
-    group.add(coreWire)
-
-    // 6 etched glass face overlays
-    const planeGeo = new THREE.PlaneGeometry(2.04, 2.04)
-    const faceMeshes: THREE.Mesh[] = []
-    faces.forEach((face, i) => {
-      const mat = new THREE.MeshBasicMaterial({
-        transparent: true,
-        depthWrite: false
-      })
-      const mesh = new THREE.Mesh(planeGeo, mat)
-      const tf = faceTransforms[i]
-      mesh.position.set(...tf.pos)
-      mesh.rotation.set(...tf.rot)
-      mesh.userData.faceId = face.id
-      mesh.userData.basePos = new THREE.Vector3(...tf.pos)
-      group.add(mesh)
-      faceMeshes.push(mesh)
-    })
-    faceMeshesRef.current = faceMeshes
-
-    // Soft contact shadow disc
-    const shadowCanvas = document.createElement('canvas')
-    shadowCanvas.width = 256
-    shadowCanvas.height = 256
-    const sctx = shadowCanvas.getContext('2d')!
-    const sg = sctx.createRadialGradient(128, 128, 8, 128, 128, 120)
-    sg.addColorStop(0, 'rgba(0,0,0,0.65)')
-    sg.addColorStop(0.55, 'rgba(0,0,0,0.22)')
-    sg.addColorStop(1, 'rgba(0,0,0,0)')
-    sctx.fillStyle = sg
-    sctx.fillRect(0, 0, 256, 256)
-    const shadowTex = new THREE.CanvasTexture(shadowCanvas)
-    const shadowGeo = new THREE.PlaneGeometry(3.4, 1.3)
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: shadowTex,
-      transparent: true,
-      opacity: lang === 'zh' ? 0.24 : 0.72,
-      depthWrite: false
-    })
-    shadowMatRef.current = shadowMat
-    const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat)
-    shadowDisc.rotation.x = -Math.PI / 2
-    shadowDisc.position.set(0, -1.96, 0)
-    scene.add(shadowDisc)
-
+    const tag=container.parentElement!.querySelector('output')!
     const raycaster = new THREE.Raycaster()
     const ndc = new THREE.Vector2()
 
     function pickFace(clientX: number, clientY: number): FaceId | null {
-      const rect = studio.renderer.domElement.getBoundingClientRect()
+      const rect = dom.getBoundingClientRect()
       ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(ndc, camera)
@@ -260,7 +187,7 @@ export default function CubeScene({
       return (hits[0]?.object.userData.faceId as FaceId | undefined) ?? null
     }
 
-    const dom = studio.renderer.domElement
+
     dom.style.cursor = 'grab'
 
     const onDown = (e: globalThis.PointerEvent) => {
@@ -293,6 +220,7 @@ export default function CubeScene({
         st.moved = true
         interactRef.current()
       }
+      if(Math.hypot(dx,dy)>8&&!st.reduced)addOverpaintSegment(st.pointerX,st.pointerY,e.clientX,e.clientY,Math.hypot(dx,dy)/12)
       st.pointerX = e.clientX
       st.pointerY = e.clientY
       const sens = 0.0082
@@ -308,13 +236,13 @@ export default function CubeScene({
       if (!st.dragging) return
       st.dragging = false
       dom.style.cursor = 'grab'
-      if (!st.moved) {
+      if (!st.moved && e.type==="pointerup") {
         const hit = pickFace(e.clientX, e.clientY)
         if (hit) {
           const [tx, ty] = pose[hit]
           st.targetRx = tx
           st.targetRy = nearestAngle(st.ry, ty)
-          st.pendingSelect = hit
+          clickSound();st.pendingSelect = hit
         }
       }
       st.lastInteract = performance.now()
@@ -338,24 +266,13 @@ export default function CubeScene({
     dom.addEventListener('pointercancel', onUp)
     dom.addEventListener('wheel', onWheel, { passive: false })
 
-    const ro = new ResizeObserver(() => {
-      const w = container.clientWidth || 360
-      const h = container.clientHeight || 360
-      camera.aspect = w / h
-      camera.position.z = w < 420 ? 7.4 : 6.2
-      camera.updateProjectionMatrix()
-      studio.renderer.setSize(w, h)
-    })
-    ro.observe(container)
-
-    let raf = 0
+    dom.addEventListener('pointerleave',()=>{stateRef.current.hoveredId=null},{signal:stg.signal})
     let lastFace: FaceId = 'packs'
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick)
+    stg.run((now,dt)=>{
       const st = stateRef.current
 
       if (st.targetRx !== null && st.targetRy !== null) {
-        const k = st.reduced ? 1 : 0.14
+        const k = st.reduced ? 1 : 1-Math.exp(-11*dt)
         st.rx += (st.targetRx - st.rx) * k
         st.ry += (st.targetRy - st.ry) * k
         if (Math.hypot(st.targetRx - st.rx, st.targetRy - st.ry) < 0.008) {
@@ -376,14 +293,14 @@ export default function CubeScene({
           st.vx *= 0.92
           st.vy *= 0.92
         } else if (!st.reduced && now - st.lastInteract > 1800) {
-          st.ry += 0.0018
+          if(!st.hoveredId&&!target)st.ry += dt*.075
         }
       }
 
       // Hover face gentle outward extrusion
       faceMeshes.forEach(mesh => {
         const base = mesh.userData.basePos as THREE.Vector3
-        const mult = mesh.userData.faceId === st.hoveredId && !st.dragging ? 1.055 : 1.0
+        const mult = mesh.userData.faceId === st.hoveredId && !st.dragging ? 1 + .16/1.158 : 1.0
         const tx = base.x * mult
         const ty = base.y * mult
         const tz = base.z * mult
@@ -396,90 +313,18 @@ export default function CubeScene({
       const floatY = st.reduced ? 0 : Math.sin(now * 0.0016) * 0.08
       group.position.y = floatY
       group.rotation.set(st.rx, st.ry, 0)
-      core.rotation.set(now * 0.0005, now * 0.0008, 0)
-      coreWire.rotation.copy(core.rotation)
-
-      // Contact shadow reacts to float & angle
-      shadowDisc.scale.setScalar(1 - floatY * 0.6)
-      shadowDisc.position.x = Math.sin(st.ry) * 0.12
-
+      const label=faces.find(f=>f.id===st.hoveredId)
+      tag.hidden=!label||st.dragging
+      if(label)tag.textContent=label.label[lang]+' ↗'
       const currentFace = getFacingFace(st.rx, st.ry)
       if (currentFace !== lastFace) {
         lastFace = currentFace
         onFaceRef.current(currentFace)
       }
 
-      studio.renderer.render(scene, camera)
-    }
-    raf = requestAnimationFrame(tick)
-
-    return () => {
-      cancelAnimationFrame(raf)
-      ro.disconnect()
-      dom.removeEventListener('pointerdown', onDown)
-      dom.removeEventListener('pointermove', onMove)
-      dom.removeEventListener('pointerup', onUp)
-      dom.removeEventListener('pointercancel', onUp)
-      dom.removeEventListener('wheel', onWheel)
-      faceMeshes.forEach(m => {
-        const mat = m.material as THREE.MeshBasicMaterial
-        mat.map?.dispose()
-        mat.dispose()
-      })
-      planeGeo.dispose()
-      shellGeo.dispose()
-      shellMat.dispose()
-      coreGeo.dispose()
-      coreMat.dispose()
-      coreEdgesGeo.dispose()
-      coreEdgesMat.dispose()
-      shadowTex.dispose()
-      shadowGeo.dispose()
-      shadowMat.dispose()
-      studio.dispose()
-    }
-  }, [])
-
-  // Sync skin colors and etched CanvasTextures dynamically on lang change
-  useEffect(() => {
-    const dark = lang === 'en'
-    const measures = getMeasures(lang)
-    const zhAccents = ['#1A6B58', '#3A5A78', '#1A6B58', '#3A5A78', '#C67B28', '#1A6B58']
-
-    if (glassMatRef.current) {
-      glassMatRef.current.color.setHex(dark ? 0x16243a : 0xf7faf7)
-      glassMatRef.current.transmission = dark ? 0.78 : 0.62
-      glassMatRef.current.opacity = dark ? 0.92 : 0.88
-      glassMatRef.current.needsUpdate = true
-    }
-    if (coreMatRef.current) {
-      coreMatRef.current.color.setHex(dark ? 0x38bdf8 : 0x1a6b58)
-      coreMatRef.current.emissive.setHex(dark ? 0x38bdf8 : 0x1a6b58)
-      coreMatRef.current.emissiveIntensity = dark ? 0.55 : 0.35
-    }
-    if (coreEdgesMatRef.current) {
-      coreEdgesMatRef.current.color.setHex(dark ? 0x38bdf8 : 0x1a6b58)
-    }
-    if (shadowMatRef.current) {
-      shadowMatRef.current.opacity = dark ? 0.72 : 0.24
-    }
-
-    faceMeshesRef.current.forEach((mesh, i) => {
-      const face = faces[i]
-      const mat = mesh.material as THREE.MeshBasicMaterial
-      mat.map?.dispose()
-      mat.map = createFaceTexture({
-        index: i,
-        id: face.id,
-        label: face.label[lang],
-        badge: measures[i],
-        accent: dark ? face.accent : zhAccents[i],
-        dark
-      })
-      mat.needsUpdate = true
     })
+    return stg.dispose
   }, [lang])
-
   // Sync external arrow/reset target requests
   useEffect(() => {
     const isReset = lastResetRef.current !== reset
@@ -499,7 +344,7 @@ export default function CubeScene({
 
   return (
     <div className="stage" aria-hidden="true">
-      <div className="viewport viewport-webgl" ref={hostRef} />
+      <div className="viewport viewport-webgl" ref={hostRef} /><output hidden/>
     </div>
   )
 }

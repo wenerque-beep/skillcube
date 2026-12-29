@@ -3,6 +3,12 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './index.css'
 import './skins.css'
+import '@fontsource/anton/latin-400.css'
+import '@fontsource/orbitron/latin-900.css'
+import '@fontsource/bungee/latin-400.css'
+import '@fontsource/black-ops-one/latin-400.css'
+import '@fontsource/zcool-qingke-huangyou/chinese-simplified-400.css'
+import './foundry.css'
 
 const SELECTOR = '.dock button, .plane, .details article, .shelf-card-item, .shelf-side, .shelf-slot, .api-tracks a'
 

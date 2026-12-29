@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, Archive, Disc3, RotateCw, Sparkles, X } from 'lucide-react'
 import { faces, gachaAssets } from '../data/content'
-import { createStudioRenderer } from '../lib/studio3d'
 import type { GachaAsset, GachaRarity } from '../types'
 import { CopyText } from './faces/Shared'
+import StageBoundary from './StageBoundary'
+import OverpaintTrailCanvas, { tick } from './fx/OverpaintTrailCanvas'
 import './capsule.css'
+
+const GachaponMachineCanvas = lazy(() => import('./three/GachaponMachineCanvas'))
 
 export interface CapsuleProps {
   lang: 'en' | 'zh'
@@ -43,12 +44,9 @@ const DAILY_LIMIT = 3
 const ROUTES = faces.map(face => '/' + face.id + '/')
 const GITHUB_REPO_RE = /^https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/?$/i
 
-const RARITY_HEX: Record<GachaRarity, number> = {
-  celadon: 0x1a6b58,
-  amber: 0xc67b28,
-  slate: 0x3a5a78,
-  gold: 0x1b1f1e
-}
+const CRANK_MS = 650
+const DROP_MS = 400
+const OPEN_MS = 420
 
 const RARITY_LABELS: Record<GachaRarity, { en: string; zh: string }> = {
   celadon: { en: 'Skill Prompt', zh: '青瓷 · 技能微指令' },
@@ -163,382 +161,35 @@ function isPoolItem(input: unknown): input is CapsulePoolItem {
 const TEXT = {
   en: {
     trigger: 'Daily Gacha',
-    heading: '3D Mechanical Gacha',
+    poster: ['CAPSULE ', 'DROP'],
     close: 'Close',
-    crankBtn: 'Turn 3D Crank',
-    crackBtn: 'Crack Open Capsule',
-    exhausted: 'Resets at midnight',
-    drawer: 'Collection Drawer',
+    hint: 'One crank, one capsule. No repeats today.',
+    crankBtn: 'Turn the crank',
+    crackBtn: 'Crack it open',
+    exhausted: 'Back at midnight',
+    drawer: 'Drawer',
     streak: (n: number) => `STREAK DAY ${String(n).padStart(2, '0')}`,
     openLink: 'Related',
-    emptyDrawer: 'Turn the 3D crank to collect reusable prompts & CLI tricks.',
-    goldNote: '3-day streak unlocks Black-Gold hidden capsule'
+    emptyDrawer: 'Crank it once to start your stash.',
+    goldNote: '3-day streak unlocks Black-Gold',
+    stageFallback: 'Machine is taking a breather.'
   },
   zh: {
     trigger: '每日扭蛋',
-    heading: '3D 精密机械扭蛋机',
+    poster: ['扭蛋', '工厂'],
     close: '关闭',
-    crankBtn: '拧动 3D 旋钮出蛋',
-    crackBtn: '咔嗒拧开 3D 胶囊',
-    exhausted: '明日零点重置',
-    drawer: '扭蛋收藏屉',
-    streak: (n: number) => `STREAK DAY ${String(n).padStart(2, '0')}`,
+    hint: '拧一次，出一颗。今日不重复。',
+    crankBtn: '拧动旋钮',
+    crackBtn: '咔嗒开壳',
+    exhausted: '明日零点刷新',
+    drawer: '收藏屉',
+    streak: (n: number) => `连签 ${String(n).padStart(2, '0')} 天`,
     openLink: '关联探索',
-    emptyDrawer: '拧动 3D 旋钮掉落可直接复制的 Prompt 与技巧。',
-    goldNote: '连续签到满 3 天解锁黑金隐藏签'
+    emptyDrawer: '拧一下，收下第一枚 Prompt。',
+    goldNote: '连签 3 天解锁黑金隐藏签',
+    stageFallback: '机器正在小憩。'
   }
 } as const
-
-function GachaStage3D({
-  phase,
-  remaining,
-  rarity,
-  lang,
-  onCrank,
-  onCrack
-}: {
-  phase: Phase
-  remaining: number
-  rarity: GachaRarity
-  lang: 'en' | 'zh'
-  onCrank: () => void
-  onCrack: () => void
-}) {
-  const hostRef = useRef<HTMLDivElement>(null)
-  const phaseRef = useRef(phase)
-  const remainingRef = useRef(remaining)
-  const rarityRef = useRef(rarity)
-  const onCrankRef = useRef(onCrank)
-  const onCrackRef = useRef(onCrack)
-  phaseRef.current = phase
-  remainingRef.current = remaining
-  rarityRef.current = rarity
-  onCrankRef.current = onCrank
-  onCrackRef.current = onCrack
-
-  useEffect(() => {
-    const container = hostRef.current
-    if (!container) return
-
-    const studio = createStudioRenderer(container, 1.15)
-    const scene = new THREE.Scene()
-    scene.environment = studio.envTarget.texture
-    const dark = lang === 'en'
-
-    const camera = new THREE.PerspectiveCamera(
-      36,
-      (container.clientWidth || 380) / (container.clientHeight || 310),
-      0.1,
-      30
-    )
-    camera.position.set(0, 0.35, 6.4)
-    camera.lookAt(0, -0.05, 0)
-
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55))
-    const key = new THREE.DirectionalLight(0xffffff, 2.2)
-    key.position.set(4, 6, 6)
-    scene.add(key)
-    const accentLight = new THREE.PointLight(dark ? 0x38bdf8 : 0x1a6b58, 3.8, 12)
-    accentLight.position.set(-3, 2, 3.5)
-    scene.add(accentLight)
-
-    const machine = new THREE.Group()
-    machine.position.y = -0.1
-    scene.add(machine)
-
-    // 1. Matte Chassis
-    const chassisGeo = new RoundedBoxGeometry(2.15, 1.75, 1.65, 5, 0.16)
-    const chassisMat = new THREE.MeshStandardMaterial({
-      color: dark ? 0x131b29 : 0xebeee9,
-      metalness: dark ? 0.35 : 0.12,
-      roughness: dark ? 0.42 : 0.48
-    })
-    const chassis = new THREE.Mesh(chassisGeo, chassisMat)
-    chassis.position.set(0, -0.95, 0)
-    machine.add(chassis)
-
-    // Brushed metallic collar ring
-    const collarGeo = new THREE.CylinderGeometry(1.16, 1.18, 0.18, 48)
-    const metalMat = new THREE.MeshStandardMaterial({
-      color: dark ? 0x94a3b8 : 0xcbd2cc,
-      metalness: 0.85,
-      roughness: 0.24
-    })
-    const collar = new THREE.Mesh(collarGeo, metalMat)
-    collar.position.set(0, -0.04, 0)
-    machine.add(collar)
-
-    // 2. Spherical Glass Dome
-    const domeGeo = new THREE.SphereGeometry(1.15, 48, 36)
-    const domeMat = new THREE.MeshPhysicalMaterial({
-      color: dark ? 0xdbeafe : 0xffffff,
-      roughness: 0.05,
-      metalness: 0.02,
-      transmission: 0.9,
-      thickness: 0.55,
-      ior: 1.48,
-      clearcoat: 1.0,
-      transparent: true,
-      opacity: 0.96
-    })
-    const dome = new THREE.Mesh(domeGeo, domeMat)
-    dome.position.set(0, 0.96, 0)
-    machine.add(dome)
-
-    // 3. 10 Real 3D Two-Tone Capsules inside Dome
-    const orbColors: GachaRarity[] = [
-      'celadon', 'amber', 'slate', 'gold', 'celadon',
-      'slate', 'amber', 'celadon', 'slate', 'amber'
-    ]
-    const orbs: Array<{ group: THREE.Group; base: THREE.Vector3; phaseOffset: number; speed: number }> = []
-    const hemiGeo = new THREE.SphereGeometry(0.24, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2)
-    const whiteMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf4f6f8,
-      roughness: 0.22,
-      clearcoat: 0.7
-    })
-    const goldBandMat = new THREE.MeshStandardMaterial({
-      color: 0xd4a648,
-      metalness: 0.9,
-      roughness: 0.2
-    })
-    orbColors.forEach((r, idx) => {
-      const g = new THREE.Group()
-      const topMat = new THREE.MeshPhysicalMaterial({
-        color: RARITY_HEX[r],
-        roughness: 0.25,
-        clearcoat: 0.75
-      })
-      const top = new THREE.Mesh(hemiGeo, topMat)
-      const bot = new THREE.Mesh(hemiGeo, r === 'gold' ? topMat : whiteMat)
-      bot.rotation.x = Math.PI
-      g.add(top, bot)
-      if (r === 'gold') {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.242, 0.018, 8, 24), goldBandMat)
-        ring.rotation.x = Math.PI / 2
-        g.add(ring)
-      }
-      const angle = (idx / orbColors.length) * Math.PI * 2
-      const ringR = idx < 6 ? 0.56 : 0.24
-      const y = idx < 6 ? 0.48 + (idx % 2) * 0.24 : 0.96 + (idx % 2) * 0.22
-      const base = new THREE.Vector3(Math.cos(angle) * ringR, y, Math.sin(angle) * ringR * 0.9)
-      g.position.copy(base)
-      g.rotation.set(idx * 0.7, idx * 1.1, idx * 0.4)
-      machine.add(g)
-      orbs.push({ group: g, base, phaseOffset: idx * 0.9, speed: 5.5 + (idx % 3) * 1.4 })
-    })
-
-    // 4. Front 3D Rotary Crank Handle
-    const crankGroup = new THREE.Group()
-    crankGroup.position.set(0, -0.72, 0.86)
-    crankGroup.userData.hit = 'crank'
-    const dialPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.08, 32), metalMat)
-    dialPlate.rotation.x = Math.PI / 2
-    dialPlate.userData.hit = 'crank'
-    const barMat = new THREE.MeshStandardMaterial({
-      color: dark ? 0x38bdf8 : 0x1a6b58,
-      metalness: 0.45,
-      roughness: 0.28
-    })
-    const crankBar = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.16, 0.12, 3, 0.04), barMat)
-    crankBar.position.z = 0.08
-    crankBar.userData.hit = 'crank'
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), whiteMat)
-    knob.position.set(0.22, 0, 0.16)
-    knob.userData.hit = 'crank'
-    crankGroup.add(dialPlate, crankBar, knob)
-    machine.add(crankGroup)
-
-    // 5. Three 3D LEDs
-    const leds: THREE.Mesh[] = []
-    for (let i = 0; i < 3; i++) {
-      const m = new THREE.MeshStandardMaterial({
-        color: dark ? 0x38bdf8 : 0x1a6b58,
-        emissive: dark ? 0x38bdf8 : 0x1a6b58,
-        emissiveIntensity: 1.5,
-        roughness: 0.2
-      })
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), m)
-      led.position.set(0.64 + i * 0.15, -0.32, 0.84)
-      machine.add(led)
-      leds.push(led)
-    }
-
-    // 6. Chute Recess + Translucent Flap Door
-    const chuteBack = new THREE.Mesh(
-      new THREE.BoxGeometry(0.86, 0.48, 0.2),
-      new THREE.MeshStandardMaterial({ color: 0x05080d, roughness: 0.9 })
-    )
-    chuteBack.position.set(0, -1.45, 0.74)
-    machine.add(chuteBack)
-
-    const flapPivot = new THREE.Group()
-    flapPivot.position.set(0, -1.21, 0.85)
-    const flapMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.8, 0.42, 0.04),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        transmission: 0.85,
-        roughness: 0.1,
-        transparent: true,
-        opacity: 0.55
-      })
-    )
-    flapMesh.position.y = -0.21
-    flapPivot.add(flapMesh)
-    machine.add(flapPivot)
-
-    // 7. Hero Winning 3D Capsule (drops out as unmistakable complete 2-tone sphere + seam ring)
-    const heroGroup = new THREE.Group()
-    heroGroup.visible = false
-    const heroTopMat = new THREE.MeshPhysicalMaterial({
-      color: RARITY_HEX[rarityRef.current],
-      roughness: 0.16,
-      clearcoat: 0.92
-    })
-    const heroBotMat = new THREE.MeshPhysicalMaterial({
-      color: 0xcbd5e1,
-      roughness: 0.24,
-      metalness: 0.14,
-      clearcoat: 0.78
-    })
-    const heroTop = new THREE.Mesh(new THREE.SphereGeometry(0.55, 36, 24, 0, Math.PI * 2, 0, Math.PI / 2), heroTopMat)
-    const heroBot = new THREE.Mesh(new THREE.SphereGeometry(0.55, 36, 24, 0, Math.PI * 2, 0, Math.PI / 2), heroBotMat)
-    heroBot.rotation.x = Math.PI
-    const heroSeam = new THREE.Mesh(
-      new THREE.TorusGeometry(0.556, 0.028, 12, 42),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.25 })
-    )
-    heroSeam.rotation.x = Math.PI / 2
-    heroTop.userData.hit = 'hero'
-    heroBot.userData.hit = 'hero'
-    heroSeam.userData.hit = 'hero'
-    const coreGlow = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.24, 0),
-      new THREE.MeshStandardMaterial({
-        color: 0xfef08a,
-        emissive: dark ? 0x38bdf8 : 0x1a6b58,
-        emissiveIntensity: 2.2,
-        roughness: 0.2
-      })
-    )
-    coreGlow.scale.setScalar(0.01)
-    heroGroup.add(heroTop, heroBot, heroSeam, coreGlow)
-    scene.add(heroGroup)
-
-    // Raycast clicks on 3D crank or 3D dropped capsule
-    const raycaster = new THREE.Raycaster()
-    const ndc = new THREE.Vector2()
-    const dom = studio.renderer.domElement
-    dom.style.cursor = 'pointer'
-    const onPointerDown = (e: PointerEvent) => {
-      const rect = dom.getBoundingClientRect()
-      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
-      ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
-      raycaster.setFromCamera(ndc, camera)
-      const hits = raycaster.intersectObjects([crankGroup, heroGroup], true)
-      const tag = hits[0]?.object.userData.hit
-      if (tag === 'crank' && (phaseRef.current === 'idle' || phaseRef.current === 'revealed')) {
-        onCrankRef.current()
-      } else if (tag === 'hero' && phaseRef.current === 'dropped') {
-        onCrackRef.current()
-      }
-    }
-    dom.addEventListener('pointerdown', onPointerDown)
-
-    let raf = 0
-    let crankAngle = 0
-    let flapAngle = 0
-    let dropProg = 0
-    let openProg = 0
-    let prevPhase: Phase = phaseRef.current
-
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick)
-      const p = phaseRef.current
-      if (p !== prevPhase) {
-        if (p === 'dropping') dropProg = 0
-        if (p === 'opening') openProg = 0
-        prevPhase = p
-      }
-
-      // Sync LED glow
-      leds.forEach((led, i) => {
-        const m = led.material as THREE.MeshStandardMaterial
-        const on = i < remainingRef.current
-        m.emissiveIntensity = on ? 1.8 : 0.05
-        m.color.setHex(on ? (dark ? 0x38bdf8 : 0x1a6b58) : 0x475569)
-      })
-
-      // Update hero capsule color
-      heroTopMat.color.setHex(RARITY_HEX[rarityRef.current])
-
-      if (p === 'cranking') {
-        crankAngle += 0.22
-        machine.position.x = Math.sin(now * 0.06) * 0.045
-        orbs.forEach(o => {
-          o.group.position.y = o.base.y + Math.abs(Math.sin(now * 0.012 + o.phaseOffset)) * 0.42
-          o.group.rotation.x += 0.14
-          o.group.rotation.y += 0.12
-        })
-      } else {
-        machine.position.x *= 0.85
-        orbs.forEach(o => {
-          o.group.position.y += (o.base.y - o.group.position.y) * 0.12
-        })
-      }
-      crankGroup.rotation.z = -crankAngle
-
-      // Gentle ambient rotation
-      machine.rotation.y = Math.sin(now * 0.00055) * 0.16
-
-      // Flap & hero capsule sequence (sits cleanly BELOW the glass dome as a full tilted sphere)
-      if (p === 'dropping' || p === 'dropped') {
-        flapAngle += (-1.05 - flapAngle) * 0.15
-        dropProg = Math.min(1, dropProg + (p === 'dropped' ? 1 : 0.048))
-        heroGroup.visible = true
-        const ease = 1 - Math.pow(1 - dropProg, 3)
-        heroGroup.position.set(0, -1.5 + ease * 0.72, 0.75 + ease * 1.9)
-        heroGroup.scale.setScalar(0.42 + ease * 0.36)
-        heroGroup.rotation.set(0.28, now * 0.0012, 0.3)
-        heroTop.position.set(0, 0, 0)
-        heroTop.rotation.set(0, 0, 0)
-        heroBot.position.set(0, 0, 0)
-        heroBot.rotation.set(Math.PI, 0, 0)
-        heroSeam.visible = true
-        coreGlow.scale.setScalar(0.01)
-      } else if (p === 'opening') {
-        openProg = Math.min(1, openProg + 0.055)
-        heroGroup.visible = true
-        heroGroup.position.set(0, -0.52, 2.55)
-        heroGroup.scale.setScalar(0.84)
-        heroGroup.rotation.set(0.22, now * 0.001, 0)
-        heroTop.position.set(-openProg * 0.28, openProg * 0.78, 0)
-        heroTop.rotation.set(0, openProg * 1.1, -openProg * 0.42)
-        heroBot.position.set(openProg * 0.28, -openProg * 0.72, 0)
-        heroBot.rotation.set(Math.PI, -openProg * 1.1, openProg * 0.32)
-        heroSeam.visible = false
-        coreGlow.scale.setScalar(Math.max(0.01, openProg * 1.7))
-        coreGlow.rotation.y += 0.18
-      } else {
-        flapAngle += (0 - flapAngle) * 0.12
-        heroGroup.visible = false
-      }
-      flapPivot.rotation.x = flapAngle
-
-      studio.renderer.render(scene, camera)
-    }
-    raf = requestAnimationFrame(tick)
-
-    return () => {
-      cancelAnimationFrame(raf)
-      dom.removeEventListener('pointerdown', onPointerDown)
-      studio.dispose()
-    }
-  }, [lang])
-
-  return <div className="gacha-canvas-wrap" ref={hostRef} />
-}
 
 export default function DailyCapsule({ lang }: CapsuleProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null)
@@ -549,7 +200,12 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
   const [currentRecord, setCurrentRecord] = useState<DrawnRecord | null>(null)
   const [showDrawer, setShowDrawer] = useState(false)
   const timers = useRef<number[]>([])
+  const phaseRef = useRef<Phase>('idle')
+  const recordRef = useRef<DrawnRecord | null>(null)
   const t = TEXT[lang]
+
+  phaseRef.current = phase
+  recordRef.current = currentRecord
 
   const clearTimers = useCallback(() => {
     timers.current.forEach(window.clearTimeout)
@@ -563,7 +219,9 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
     writeState(initial)
     setState(initial)
     if (initial.collection.length > 0) {
-      setCurrentRecord(initial.collection[initial.collection.length - 1])
+      const last = initial.collection[initial.collection.length - 1]
+      setCurrentRecord(last)
+      setPhase('revealed')
     }
   }, [])
 
@@ -589,12 +247,18 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
   }, [])
 
   const triggerCrank = useCallback(() => {
-    if (phase === 'cranking' || phase === 'dropping' || phase === 'opening') return
+    const livePhase = phaseRef.current
+    if (livePhase === 'cranking' || livePhase === 'dropping' || livePhase === 'opening' || livePhase === 'dropped') {
+      return
+    }
+    if (timers.current.length > 0) return
+
     const current = readState()
-    if (current.remaining <= 0) {
+    if (current.remaining <= 0 || current.drawnIds.length >= DAILY_LIMIT) {
       setState(current)
       return
     }
+
     const usedPool = new Set(current.drawnIds)
     const candidates = pool.filter(item => !usedPool.has(item.id))
     const poolPick =
@@ -615,14 +279,14 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
         : current.lastStreakDate === yesterday
           ? current.streakDays + 1
           : 1
-    const usedAssets = new Set(current.collection.map(c => c.assetId))
+    const usedAssets = new Set(current.collection.filter(c => c.date === today).map(c => c.assetId))
     const asset = pickAsset(nextStreak, usedAssets)
     const record: DrawnRecord = { poolId: poolPick.id, assetId: asset.id, date: today }
 
     const next: CapsuleState = {
       date: today,
       remaining: Math.max(0, current.remaining - 1),
-      drawnIds: [...current.drawnIds, poolPick.id],
+      drawnIds: [...usedPool, poolPick.id].slice(0, DAILY_LIMIT),
       streakDays: nextStreak,
       lastStreakDate: today,
       collection: [...current.collection, record].slice(-18)
@@ -630,33 +294,41 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
     writeState(next)
     setState(next)
     setCurrentRecord(record)
+    setShowDrawer(false)
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPhase('revealed')
+      setPhase('dropped')
       return
     }
+
     setPhase('cranking')
+    tick(400)
     timers.current = [
-      window.setTimeout(() => setPhase('dropping'), 620),
+      window.setTimeout(() => tick(600, 0.2), 200),
+      window.setTimeout(() => {
+        tick(800, 0.46)
+        setPhase('dropping')
+      }, CRANK_MS),
       window.setTimeout(() => {
         timers.current = []
         setPhase('dropped')
-      }, 1180)
+      }, CRANK_MS + DROP_MS)
     ]
-  }, [phase, pickAsset, pool])
+  }, [pickAsset, pool])
 
   const crackCapsule = useCallback(() => {
-    if (phase !== 'dropped') return
+    if (phase !== 'dropped' || timers.current.length > 0) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPhase('revealed')
       return
     }
+    tick(520, 0.7)
     setPhase('opening')
     timers.current = [
       window.setTimeout(() => {
         timers.current = []
         setPhase('revealed')
-      }, 460)
+      }, OPEN_MS)
     ]
   }, [phase])
 
@@ -684,6 +356,14 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
 
   const left = state.remaining
   const displayStreak = Math.max(state.streakDays, left < DAILY_LIMIT ? 1 : 0)
+  const busy = phase === 'cranking' || phase === 'dropping' || phase === 'opening'
+  const panelClass = [
+    'gacha-panel',
+    phase === 'revealed' ? 'is-revealed' : '',
+    phase === 'dropped' ? 'is-ticket' : ''
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div className="capsule">
@@ -694,25 +374,27 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
       >
         <Disc3 size={15} />
         <span>{t.trigger}</span>
-        <b>{left}/3</b>
+        <b>{left}/{DAILY_LIMIT}</b>
       </button>
 
       <dialog
         ref={dialogRef}
         className="capsule__dialog gacha-shell"
-        aria-label={t.heading}
+        data-phase={phase}
+        aria-label={t.poster.join('').replace(/<[^>]*>/g, '')}
         onClose={() => {
           setOpen(false)
           clearTimers()
-          if (phase === 'cranking' || phase === 'dropping' || phase === 'opening') {
-            setPhase(currentRecord ? 'revealed' : 'idle')
+          if (phaseRef.current === 'revealed') setPhase('idle')
+          else if (phaseRef.current === 'cranking' || phaseRef.current === 'dropping' || phaseRef.current === 'opening') {
+            setPhase(recordRef.current ? 'revealed' : 'idle')
           }
         }}
       >
         <div className="capsule__header">
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="accent" />
-            <h3>{t.heading}</h3>
+            <h3>{t.trigger}</h3>
           </div>
           <div className="flex items-center gap-2">
             <span className="gacha-streak">{t.streak(displayStreak)}</span>
@@ -722,92 +404,111 @@ export default function DailyCapsule({ lang }: CapsuleProps) {
           </div>
         </div>
 
-        {/* Live Three.js 3D Gacha Machine (mounted only when dialog open) */}
-        {open && (
-          <GachaStage3D
-            phase={phase}
-            remaining={left}
-            rarity={activeAsset.rarity}
-            lang={lang}
-            onCrank={triggerCrank}
-            onCrack={crackCapsule}
-          />
-        )}
-
-        <div className="gacha-controls">
-          {phase === 'dropped' ? (
-            <button className="action w-full" onClick={crackCapsule}>
-              <Sparkles size={16} />
-              {t.crackBtn}
-            </button>
-          ) : (
-            <button
-              className="action w-full"
-              disabled={left === 0 || phase === 'cranking' || phase === 'dropping' || phase === 'opening'}
-              onClick={triggerCrank}
-            >
-              <RotateCw size={16} />
-              {left === 0 ? t.exhausted : `${t.crankBtn} (${left}/3)`}
-            </button>
-          )}
-        </div>
-
-        {phase === 'revealed' && currentRecord && (
-          <div className={`gacha-card is-${activeAsset.rarity}`} aria-live="polite">
-            <div className="flex items-center justify-between gap-2">
-              <span className="badge">{RARITY_LABELS[activeAsset.rarity][lang]}</span>
-              <CopyText lang={lang} text={activeAsset.copyText} />
-            </div>
-            <strong>{activeAsset.title[lang]}</strong>
-            <p>{activeAsset.summary[lang]}</p>
-            <pre className="gacha-snippet">{activeAsset.copyText}</pre>
-            {activePool && (
-              <a
-                className="text-link self-start"
-                href={localizedUrl(activePool.url, lang)}
-                target={activePool.url.startsWith('/') ? undefined : '_blank'}
-                rel="noopener noreferrer"
-              >
-                {t.openLink}: {activePool.title[lang]}
-                <ArrowUpRight size={14} />
-              </a>
+        <div className="gacha-layout">
+          <div className="gacha-stage">
+            {open && (
+              <StageBoundary fallback={<div className="gacha-fallback">{t.stageFallback}</div>}>
+                <Suspense fallback={<div className="gacha-fallback">{t.stageFallback}</div>}>
+                  <GachaponMachineCanvas
+                    phase={phase}
+                    remaining={left}
+                    rarity={activeAsset.rarity}
+                    lang={lang}
+                    streak={displayStreak}
+                    onCrank={triggerCrank}
+                    onCrack={crackCapsule}
+                  />
+                </Suspense>
+              </StageBoundary>
             )}
           </div>
-        )}
 
-        <div className="gacha-drawer-wrap">
-          <button
-            type="button"
-            className="gacha-drawer-toggle"
-            aria-expanded={showDrawer}
-            onClick={() => setShowDrawer(v => !v)}
-          >
-            <Archive size={14} />
-            <span>{t.drawer} ({state.collection.length})</span>
-          </button>
-          <small className="gacha-gold-note">{t.goldNote}</small>
-          {showDrawer && (
-            <div className="gacha-drawer-list">
-              {state.collection.length === 0 ? (
-                <small>{t.emptyDrawer}</small>
+          <div className={panelClass}>
+            <h2>
+              {t.poster[0]}
+              <em>{t.poster[1]}</em>
+            </h2>
+            <p className="gacha-hint">{t.hint}</p>
+
+            <div className="gacha-controls">
+              {phase === 'dropped' ? (
+                <button className="action w-full" onClick={crackCapsule}>
+                  <Sparkles size={16} />
+                  {t.crackBtn}
+                </button>
               ) : (
-                [...state.collection].reverse().map((rec, i) => {
-                  const asset = gachaAssets.find(a => a.id === rec.assetId)
-                  if (!asset) return null
-                  return (
-                    <div key={`${rec.date}-${rec.assetId}-${i}`} className="gacha-drawer-item">
-                      <div>
-                        <strong>{asset.title[lang]}</strong>
-                        <small>{rec.date} · {asset.kind[lang]}</small>
-                      </div>
-                      <CopyText lang={lang} text={asset.copyText} />
-                    </div>
-                  )
-                })
+                <button
+                  className="action w-full"
+                  disabled={left === 0 || busy}
+                  onClick={triggerCrank}
+                >
+                  <RotateCw size={16} />
+                  {left === 0 ? t.exhausted : `${t.crankBtn} (${left}/${DAILY_LIMIT})`}
+                </button>
               )}
             </div>
-          )}
+
+            {phase === 'revealed' && currentRecord && (
+              <div className={`gacha-card is-${activeAsset.rarity}`} aria-live="polite">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="badge">{RARITY_LABELS[activeAsset.rarity][lang]}</span>
+                  <CopyText lang={lang} text={activeAsset.copyText} />
+                </div>
+                <strong>{activeAsset.title[lang]}</strong>
+                <p>{activeAsset.summary[lang]}</p>
+                <pre className="gacha-snippet">{activeAsset.copyText}</pre>
+                {activePool && (
+                  <a
+                    className="text-link self-start"
+                    href={localizedUrl(activePool.url, lang)}
+                    target={activePool.url.startsWith('/') ? undefined : '_blank'}
+                    rel="noopener noreferrer"
+                  >
+                    {t.openLink}: {activePool.title[lang]}
+                    <ArrowUpRight size={14} />
+                  </a>
+                )}
+              </div>
+            )}
+
+            <div className="gacha-drawer-wrap">
+              <button
+                type="button"
+                className="gacha-drawer-toggle"
+                aria-expanded={showDrawer}
+                disabled={busy || phase === 'dropped'}
+                onClick={() => setShowDrawer(v => !v)}
+              >
+                <Archive size={14} />
+                <span>{t.drawer} ({state.collection.length})</span>
+              </button>
+              <small className="gacha-gold-note">{t.goldNote}</small>
+              {showDrawer && (
+                <div className="gacha-drawer-list">
+                  {state.collection.length === 0 ? (
+                    <small>{t.emptyDrawer}</small>
+                  ) : (
+                    [...state.collection].reverse().map((rec, i) => {
+                      const asset = gachaAssets.find(a => a.id === rec.assetId)
+                      if (!asset) return null
+                      return (
+                        <div key={`${rec.date}-${rec.assetId}-${i}`} className="gacha-drawer-item">
+                          <div>
+                            <strong>{asset.title[lang]}</strong>
+                            <small>{rec.date} · {asset.kind[lang]}</small>
+                          </div>
+                          <CopyText lang={lang} text={asset.copyText} />
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
+
+        {open && <OverpaintTrailCanvas modal />}
       </dialog>
     </div>
   )
