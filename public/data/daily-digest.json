@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "sample": false,
   "entries": [
     {
       "repo": "morluto/rea",
-      "stars": 515808,
+      "stars": 517326,
       "language": "TypeScript",
       "summary": {
         "en": "A project focused on reusable agent skills and MCP integrations. Latest push on 2026-12-30.",
@@ -14,17 +14,17 @@
     },
     {
       "repo": "affaan-m/ECC",
-      "stars": 331787,
+      "stars": 332302,
       "language": "JavaScript",
       "summary": {
-        "en": "A project focused on AI agents and MCP integrations. Latest push on 2026-12-29.",
-        "zh": "项目聚焦AI 智能体与MCP 集成。最近一次推送于 2026-12-29。"
+        "en": "A project focused on AI agents and MCP integrations. Latest push on 2026-12-30.",
+        "zh": "项目聚焦AI 智能体与MCP 集成。最近一次推送于 2026-12-30。"
       },
       "url": "https://github.com/affaan-m/ECC"
     },
     {
       "repo": "deepseek-ai/deepseek-harness",
-      "stars": 302445,
+      "stars": 303044,
       "language": "TypeScript",
       "summary": {
         "en": "A project focused on AI agents. Latest push on 2026-12-29.",
@@ -34,31 +34,31 @@
     },
     {
       "repo": "NousResearch/hermes-agent",
-      "stars": 277582,
+      "stars": 278286,
       "language": "Python",
       "summary": {
-        "en": "A project focused on AI agents and language models. Latest push on 2026-12-30.",
-        "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-30。"
+        "en": "A project focused on AI agents and language models. Latest push on 2026-12-31.",
+        "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-31。"
       },
       "url": "https://github.com/NousResearch/hermes-agent"
     },
     {
       "repo": "firecrawl/firecrawl",
-      "stars": 225565,
+      "stars": 226505,
       "language": "TypeScript",
       "summary": {
-        "en": "A project focused on AI agents and language models. Latest push on 2026-12-30.",
-        "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-30。"
+        "en": "A project focused on AI agents and language models. Latest push on 2026-12-31.",
+        "zh": "项目聚焦AI 智能体与大语言模型。最近一次推送于 2026-12-31。"
       },
       "url": "https://github.com/firecrawl/firecrawl"
     },
     {
       "repo": "stablyai/orca",
-      "stars": 223415,
+      "stars": 226300,
       "language": "TypeScript",
       "summary": {
-        "en": "A project focused on AI agents and automation. Latest push on 2026-12-30.",
-        "zh": "项目聚焦AI 智能体与自动化。最近一次推送于 2026-12-30。"
+        "en": "A project focused on AI agents and automation. Latest push on 2026-12-31.",
+        "zh": "项目聚焦AI 智能体与自动化。最近一次推送于 2026-12-31。"
       },
       "url": "https://github.com/stablyai/orca"
     }
